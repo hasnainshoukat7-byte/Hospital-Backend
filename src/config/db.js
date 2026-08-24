@@ -1,0 +1,25 @@
+const { Pool } = require('pg');
+require('dotenv').config();
+
+// Use DATABASE_URL if provided, otherwise fall back to individual PG* env vars
+const pool = new Pool(
+  process.env.DATABASE_URL
+    ? { connectionString: process.env.DATABASE_URL }
+    : {
+        host: process.env.PGHOST,
+        port: process.env.PGPORT,
+        user: process.env.PGUSER,
+        password: process.env.PGPASSWORD,
+        database: process.env.PGDATABASE,
+      }
+);
+
+pool.on('error', (err) => {
+  console.error('Unexpected error on idle PostgreSQL client', err);
+  process.exit(1);
+});
+
+module.exports = {
+  query: (text, params) => pool.query(text, params),
+  pool,
+};
